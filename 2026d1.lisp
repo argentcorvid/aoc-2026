@@ -4,8 +4,7 @@
 
 (defday 1
   :test-input
-  (str:lines
-   "57
+  (str:lines "57
 57
 55
 57
@@ -27,4 +26,16 @@
 43
 76")
   :parse ((mapcar #'parse-integer input))
-  :p1 ())
+  :p1 ((reduce #'*
+               (sort (a:hash-table-alist
+                      (s:frequencies (day-1-parse input)))
+                     #'>
+                     :key #'cdr)
+               :key #'car
+               :end 3))
+  :p1-test-expected 186276
+  :p1-test ((= %p1-expect% (day-1-p1 %test-input%))))
+
+(defun day-1-p1-run ()
+  (day-1-p1 (uiop:read-file-lines *day1input*)))
+
