@@ -9,10 +9,14 @@
                "str"
                "defclass-std"
                "trivia"
+               "trivia.ppcre"
                "iterate"
+               "sb-simd"
                "cl-aoc-helpers")
+  :serial t
   :components ((:module "src"
                 :components
-                ((:file "main"))))
+                ((:file "main")))
+               (:file "2026d1"))
   :description "code for Advent of Code 2026")
 
