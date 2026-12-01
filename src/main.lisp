@@ -1,5 +1,10 @@
 (uiop:define-package aoc-2026
-  (:use #:cl #:cl-aoc-helpers))
+  (:use #:cl #:cl-aoc-helpers #:iterate)
+  (:local-nicknames (#:a #:alexandria-2)
+                    (#:s #:serapeum)
+                    (#:jzon #:com.inuoe.jzon)))
 (in-package #:aoc-2026)
+
+(setq aoc::*year* 2026)
 
 ;; blah blah blah.
