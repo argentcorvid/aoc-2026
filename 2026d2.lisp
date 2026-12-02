@@ -38,3 +38,5 @@
                    (mapcar #'day-2-p1 %test-input%)
                    %p1-expect%)))
 
+(defun day-2-p1-run ()
+  (day-2-p1 (s:slice (uiop:read-file-string *day2input*) 0 -1)))
