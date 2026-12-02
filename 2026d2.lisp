@@ -11,6 +11,13 @@
            (values (or null (integer 0 5))))
   (position char "roygbv"))
 
+(defun d2-steps (from to)
+  (declare ((mod 12) from to)
+           (values (mod 7)))
+  (when (<= to from)
+    (incf to 6))
+  (- to from))
+
 (defday 2
   :test-input
   (list "obbvb"
@@ -22,5 +29,12 @@
         11
         30
         35)
-  :parse ()
-  :p1 ())
+  :p1 ((iterate
+         (for ch in-vector input)
+         (for pos initially 0 then (mod (+ pos steps) 6))
+         (for steps = (d2-steps pos (d2-letter-to-num ch)))
+         (summing steps)))
+  :p1-test ((every #'=
+                   (mapcar #'day-2-p1 %test-input%)
+                   %p1-expect%)))
+
