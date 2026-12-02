@@ -50,3 +50,13 @@
 
   (defun day-1-p2-run ()
     (day-1-p2 ip)))
+
+(defun d1-alternate (input-lines &aux bins)
+  (dolist (l input-lines)
+    (let* ((n (parse-integer l))
+           (b (assoc n bins)))
+      (if b
+          (incf (cdr b))
+          (setf bins (acons n 1 bins)))))
+  (values (reduce #'* (s:bestn 3 bins #'> :key #'cdr) :key #'car)
+          (reduce #'* (s:bestn 3 bins #'< :key #'cdr) :key #'car)))
