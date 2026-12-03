@@ -11,7 +11,7 @@
           (apply #'array-row-major-index arr start)))
   (apply #'position object (sb-ext:array-storage-vector arr) position-args))
 
-(defun squares-at-row-major-index (arr idx)
+(defun squares-at-row-major-index (arr idx); pt2: &optional (rotation #c(1 0))
   (declare ((array * 2) arr)
            (a:array-length idx)
            (values fixnum))
@@ -81,3 +81,5 @@
                     %test-input%)
                    %p1-expect%)))
 
+(defun day-3-p1-run ()
+  (day-3-p1 (day-3-parse (uiop:read-file-lines *day3input*))))
