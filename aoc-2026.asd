@@ -17,6 +17,8 @@
   :components ((:module "src"
                 :components
                 ((:file "main")))
-               (:file "2026d1"))
+               (:file "2026d1")
+               (:file "2026d2")
+               (:file "2026d3"))
   :description "code for Advent of Code 2026")
 
