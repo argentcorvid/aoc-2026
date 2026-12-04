@@ -56,11 +56,12 @@
     (for c in-vector string-in)
     (for col from 0)
     (with row = 0)
-    (when (eql c #\#)
-      (collect (cons row col)))
-    (when (eql c #\newline)
-      (incf row)
-      (setf col -1))))
+    (case c
+      (#\#
+       (collect (cons row col)))
+      (#\newline
+       (incf row)
+       (setf col -1)))))
 
 (defun day3-p2-ur-candidates (point point-set)
   (remove-if-not (lambda (cand)
@@ -171,3 +172,6 @@
 
 (defun day-3-p1-run ()
   (day-3-p1 (day-3-parse (uiop:read-file-lines *day3input*))))
+
+(defun day-3-p2-run ()
+  (day-3-p2 (day3-p2-parse (uiop:read-file-string *day3input*))))
