@@ -63,6 +63,40 @@
        (incf row)
        (setf col -1)))))
 
+(defun day3-p2-parse-cplx (string-in)
+  (declare (string string-in)
+           (values list))
+  (iterate
+    (for c in-vector string-in)
+    (for col from 0)
+    (with row = 0)
+    (case c
+      (#\#
+       (collect (complex col row)))
+      (#\newline
+       (incf row)
+       (setf col -1)))))
+
+(defun day3-p2-complex (point-set)
+  (let (squares)
+    (a:map-combinations
+     (lambda (comb)
+       (destructuring-bind (a b)
+           comb
+         (let* ((v (* #c(0 1)
+                      (- b a)))
+                (c (+ b v))
+                (d (+ a v)))
+           (when (and (member c point-set)
+                      (member d point-set))
+             (setf squares
+                   (adjoin (list a b c d)
+                           squares
+                           :test #'a:set-equal))))))
+                        point-set :length 2)
+    (values (length squares)
+            squares)))
+
 (defun day3-p2-ur-candidates (point point-set)
   (remove-if-not (lambda (cand)
                    (destructuring-bind (ref-row . ref-col)
