@@ -79,7 +79,7 @@
 
 (defun day3-p2-complex (point-set)
   ;;runs in about 1/3 time of original below
-  (let (squares)
+  (let ((squares 0))
     (a:map-combinations
      (lambda (comb)
        (destructuring-bind (a b)
@@ -92,13 +92,13 @@
                   (d (+ a v)))
              (when (and (member c point-set)
                         (member d point-set))
-               (setf squares
-                     (adjoin (list a b c d)
-                             squares
-                             :test #'a:set-equal)))))))
+               ;; (setf squares
+               ;;       (adjoin (list a b c d)
+               ;;               squares
+               ;;               :test #'a:set-equal))
+               (incf squares))))))
      point-set :length 2)
-    (values (length squares)
-            squares)))
+    squares))
 
 (defun day3-p2-ur-candidates (point point-set)
   (remove-if-not (lambda (cand)
