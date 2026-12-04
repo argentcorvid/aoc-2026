@@ -49,7 +49,7 @@
           (counting (and (eql #\# (row-major-aref arr bot-lt-idx))
                          (eql #\# (row-major-aref arr bot-rt-idx)))))))))
 
-(defun day-3-p2-parse (string-in)
+(defun day3-p2-parse (string-in)
   (declare (string string-in)
            (values list))
   (iterate
@@ -64,9 +64,9 @@
 
 (defun day3-p2-ur-candidates (point point-set)
   (remove-if-not (lambda (cand)
-                   (destructuring-bind (ref-row ref-col)
+                   (destructuring-bind (ref-row . ref-col)
                        point
-                     (destructuring-bind (cand-row cand-col)
+                     (destructuring-bind (cand-row . cand-col)
                          cand
                        (declare (fixnum ref-row ref-col
                                         cand-row cand-col))
@@ -81,10 +81,49 @@
         ur-point
       (let ((dr (- ur-row ul-row))
             (dc (- ur-col ul-col)))
-        (and (find-if (lambda (ll-point)) point-set)
-             (find-if (lambda (lr-point)) point-set)))
-      )
-    ))
+        (and (find-if (lambda (ll-point)
+                        (destructuring-bind (ll-row . ll-col)
+                            ll-point
+                          (and (= ll-row (+ ul-row dc))
+                               (= ll-col (- ul-col dr)))))
+                      point-set)
+             (find-if (lambda (lr-point)
+                        (destructuring-bind (lr-row . lr-col)
+                            lr-point
+                          (and (= lr-row (+ ur-row dc))
+                               (= lr-col (- ur-col dr)))))
+                      point-set))))))
+
+(defparameter *d3-p2-test-input*
+  '("#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#"
+    
+    "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#.."
+    
+    "#.###
+.##.#
+##.##
+.#.#.
+.##.#"
+
+    "#######
+#######
+#######
+#######
+#######
+#######
+#######"))
 
 (defday 3
   :test-input
@@ -116,7 +155,19 @@
                    (mapcar
                     (a:compose #'day-3-p1 #'day-3-parse #'str:lines)
                     %test-input%)
-                   %p1-expect%)))
+                   %p1-expect%))
+
+  :p2 ((iterate
+         (for ulc in input)
+         (summing (iterate
+                    (for urc in (day3-p2-ur-candidates ulc input))
+                    (counting (day3-p2-squarep input ulc urc))))))
+  :p2-test ((every #'=
+                   (mapcar (a:compose #'day-3-p2 #'day3-p2-parse) *d3-p2-test-input*)
+                   %p2-expect%))
+  :p2-test-expected '(6 6 5 196))
+
+
 
 (defun day-3-p1-run ()
   (day-3-p1 (day-3-parse (uiop:read-file-lines *day3input*))))
