@@ -78,22 +78,25 @@
        (setf col -1)))))
 
 (defun day3-p2-complex (point-set)
+  ;;runs in about 1/3 time of original below
   (let (squares)
     (a:map-combinations
      (lambda (comb)
        (destructuring-bind (a b)
            comb
-         (let* ((v (* #c(0 1)
-                      (- b a)))
-                (c (+ b v))
-                (d (+ a v)))
-           (when (and (member c point-set)
-                      (member d point-set))
-             (setf squares
-                   (adjoin (list a b c d)
-                           squares
-                           :test #'a:set-equal))))))
-                        point-set :length 2)
+         (when (and (< (realpart a) (realpart b))
+                    (<= (imagpart a) (imagpart b)))
+           (let* ((v (* #c(0 1)
+                        (- b a)))
+                  (c (+ b v))
+                  (d (+ a v)))
+             (when (and (member c point-set)
+                        (member d point-set))
+               (setf squares
+                     (adjoin (list a b c d)
+                             squares
+                             :test #'a:set-equal)))))))
+     point-set :length 2)
     (values (length squares)
             squares)))
 
