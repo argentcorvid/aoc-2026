@@ -11,7 +11,7 @@
                "trivia"
                "trivia.ppcre"
                "iterate"
-               "sb-simd"
+;               "sb-simd"
                "cl-aoc-helpers")
   :serial t
   :components ((:module "src"

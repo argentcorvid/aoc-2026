@@ -1,4 +1,4 @@
-(uiop:define-package aoc-2026
+(defpackage aoc-2026
   (:use #:cl #:cl-aoc-helpers #:iterate)
   (:local-nicknames (#:a #:alexandria-2)
                     (#:s #:serapeum)

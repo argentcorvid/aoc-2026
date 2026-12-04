@@ -49,6 +49,43 @@
           (counting (and (eql #\# (row-major-aref arr bot-lt-idx))
                          (eql #\# (row-major-aref arr bot-rt-idx)))))))))
 
+(defun day-3-p2-parse (string-in)
+  (declare (string string-in)
+           (values list))
+  (iterate
+    (for c in-vector string-in)
+    (for col from 0)
+    (with row = 0)
+    (when (eql c #\#)
+      (collect (cons row col)))
+    (when (eql c #\newline)
+      (incf row)
+      (setf col -1))))
+
+(defun day3-p2-ur-candidates (point point-set)
+  (remove-if-not (lambda (cand)
+                   (destructuring-bind (ref-row ref-col)
+                       point
+                     (destructuring-bind (cand-row cand-col)
+                         cand
+                       (declare (fixnum ref-row ref-col
+                                        cand-row cand-col))
+                       (and (<= ref-row cand-row)
+                            (<  ref-col cand-col)))))
+                 point-set))
+
+(defun day3-p2-squarep (point-set ul-point ur-point)
+  (destructuring-bind (ul-row . ul-col)
+      ul-point
+    (destructuring-bind (ur-row . ur-col)
+        ur-point
+      (let ((dr (- ur-row ul-row))
+            (dc (- ur-col ul-col)))
+        (and (find-if (lambda (ll-point)) point-set)
+             (find-if (lambda (lr-point)) point-set)))
+      )
+    ))
+
 (defday 3
   :test-input
   '("#.###
