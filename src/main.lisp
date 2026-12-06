@@ -1,5 +1,5 @@
 (defpackage aoc-2026
-  (:use #:cl #:cl-aoc-helpers #:iterate)
+  (:use #:cl #:cl-aoc-helpers #:iterate :trivia :trivia.ppcre)
   (:local-nicknames (#:a #:alexandria-2)
                     (#:s #:serapeum)
                     (#:jzon #:com.inuoe.jzon)))

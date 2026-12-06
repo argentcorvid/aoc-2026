@@ -7,46 +7,56 @@
   (let ((button (iterate
                   (for c = (read-char stream t nil t))
                   (until (eql c #\]))
-                  (collect c into str)
-                  (finally (coerce str 'string)))))
-    (macrolet
-       ((append (num)
-          `(lambda (digits)
-             (str:concat digits ,num)))
-        (mult (num)
-          `(lambda (digits)
-             (format nil "~d"
-                     (* (parse-integer digits)
-                        ,num))))
-        (div (num)
-          `(lambda (digits)
-             (format nil "~d"
-                     (floor (parse-integer digits)
-                            ,num))))
-        (repl (from to)
-          `(lambda (digits)
-             (str:replace-all ,from ,to digits)))
-        (oct ()
-          `(lambda (digits)
-             (format nil "~o" digits)))
-        (bksp ()
-          `(lambda (digits)
-             (s:slice digits 0 -1))))
-      (trivia:match button
-        (ppcre "(\\d)"
-               (append g1));what is syntax?
-        (string * (mult rest))
-        (string / (div rest))
-        (ppcre "(\\d)->(\\d)"
-               (repl g1 g2))
-        (string "oct"
-                (oct))
-        (string "bksp"
-                (bksp)))
-      )))
+                  (collect c result-type 'string))))
+    (match button
+      ((string ch)
+       (lambda (digits)
+         (concatenate 'string digits (string ch)))) 
+      ((string #\* x) ;problem statement implies this could be multiple digits, but my input does not
+       (let ((num (parse-integer (string x))))
+         (lambda (digits)
+           (format nil "~d"
+                   (* (parse-integer digits)
+                      num)))))
+      ((string #\/ x) 
+       (let ((num (parse-integer (string x))))
+         (lambda (digits)
+           (format nil "~d"
+                   (floor (parse-integer digits)
+                      num)))))
+      ((string from #\- #\> to)
+       (lambda (digits)
+         (substitute to from digits)))
+      ("oct"
+       (lambda (digits)
+         (format nil "~o" (parse-integer digits))))
+      ("bksp"
+       (lambda (digits)
+         (subseq digits 0 (1- (length digits))))))
+    ))
 
 (defday 5
   :test-input "[9] [*9] [/2] [1->9] [oct] [bksp]"
   :parse
-  ()
-  :p1 ())
+  ((unwind-protect
+        (let ((*readtable* (copy-readtable)))
+          (set-macro-character #\[ #'d3-sq-bkt-reader nil)
+          (set-macro-character #\] (get-macro-character #\)))
+          (iterate
+            (for button in-file input)
+            (collect button result-type 'vector)))
+     (with-standard-io-syntax
+       (setf *readtable* (copy-readtable nil)))))
+  :p1 ((let ((reachables (list)))
+         (declare (fixnum sum))
+         (a:map-permutations ;no, need to be able to duplicate
+          (lambda (comb)
+            (iterate
+              (with disp = "0")
+              (for button in-vector comb)
+              (setf disp (funcall button disp))
+              (finally (incf sum (parse-integer disp)))))
+          input
+          :length 3
+          :copy nil)
+         sum)))
