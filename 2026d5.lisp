@@ -54,7 +54,7 @@
   :test-input "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
   :p1-test ((let ((buttons (with-input-from-string (s %test-input%)
-                      (day-5-parse s))))
+                             (day-5-parse s))))
               (= (day-5-p1 buttons)
                  %p1-expect%)))
   :p1-test-expected 4268
@@ -69,9 +69,40 @@
 
   :p1 ((iterate
          (for button-comb in (d5-button-presses input 3))
-         (collect (parse-integer (d5-do-presses button-comb)) into reachables)
-         (finally (return (reduce #'+ (remove-duplicates reachables)))))))
+         (adjoining (parse-integer (d5-do-presses button-comb)))))
+
+  :p2 ((let ((cont t) ;;https://old.reddit.com/r/adventofcode/comments/1yd9869/2026_day_5_solutions/19tnz07nztrfk/
+                      )
+         (iterate
+           (with seen = (s:dict "0" t))
+           (while cont)
+           (setf cont nil)
+           (iterate
+             (for button in input)
+             (loop :for s :being :the :hash-keys :of seen
+                   :for num := (funcall button s)
+                   :when (< (length num) 4)
+                     :do (unless (gethash num seen)
+                           (setf cont t)
+                           (setf (gethash num seen) t)))
+             ;; (iterate
+             ;;   (for (s nil) in-hashtable seen)
+             ;;   (when (numberp s) (break)) ;; i dont know why this is happening
+             ;;   (for num = (funcall button s))
+             ;;   (when (> (length num) 4)
+             ;;     (next-iteration))
+             ;;   (unless (gethash num seen)
+                 
+             ;;     (setf cont t)
+             ;;     (setf (gethash num seen) t)))
+             )
+           (finally (return (mapcar #'parse-integer (a:hash-table-keys seen))))))))
+
 
 (defun day-5-p1-run ()
   (with-open-file (f *day5input*)
-    (day-5-p1 (day-5-parse f))))
+    (reduce '+ (day-5-p1 (day-5-parse f)))))
+
+(defun day-5-p2-run ()
+  (with-open-file (f *day5input*)
+    (reduce '+ (day-5-p2 (day-5-parse f)))))
