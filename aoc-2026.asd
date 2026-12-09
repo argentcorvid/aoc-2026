@@ -19,6 +19,8 @@
                 ((:file "main")))
                (:file "2026d1")
                (:file "2026d2")
-               (:file "2026d3"))
+               (:file "2026d3")
+               (:file "2026d4")
+               (:file "2026d5"))
   :description "code for Advent of Code 2026")
 
