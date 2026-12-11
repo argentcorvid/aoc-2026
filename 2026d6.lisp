@@ -1,4 +1,6 @@
 ;;; Advent of Code 2026 day 6
+;;; https://old.reddit.com/r/adventofcode/comments/1ye1n5c/2026_day_6_solutions/19tpdcuvw7s0y/
+
 
 (in-package :aoc-2026)
 
@@ -24,14 +26,46 @@
                             rest)))
                   input)
             graph))
-  :p1 ((iterate outer
-         (with q = (s:queue (first corners)))
-         (with dist-map = (list (first corners) 0))
-         (for distance from 1)
-         (iterate (for (k v) in-hashtable input)
-           (case (length v)
-             (2 (in outer (collecting k into corners)))
-             (3 (in outer (collecting k into edges)))))
-         (until (s:queue-empty-p q))
-         ()
-         )))
+  
+  :p1 ( (multiple-value-bind (corners edges)
+            (iterate (for (k v) in-hashtable connection-map)
+              (case (length v)
+                (2 (collecting k into corners))
+                (3 (collecting k into edges)))
+              (finally (return (values corner edges))))
+          (let* ((corner-a (first corners))
+                 (dist-from-corner-a (d6-bfs input corner-a))
+                 (corner-b (a:extremum corners #'<
+                                       :key (lambda (k)
+                                              (gethash k dist-from-corner-a))
+                                       :start 1))
+                 (grid-width (gethash corner-b dist-from-corner-a))
+                 (dist-from-corner-b (d6-bfs input corner-b))
+                 (grid-with-coords (s:dict)))
+            (maphash (lambda (num _)
+                       (declare (ignore _))
+                       (let ((d-a (gethash num dist-from-corner-a))
+                             (d-b (gethash num dist-from-corner-b)))
+                         (setf (gethash (cons (floor (+ d-a (- d-b) grid-width) 2)
+                                              (floor (+ d-a) (d-b) (- grid-width) 2))
+                                        num))))
+                     input)
+            (gethash (cons (floor grid-width 2)
+                           (floor grid-width 2))
+                     grid-with-coords)))))
+
+(defun d6-bfs (connection-map start )
+  (iterate
+    (with q = (list start))                         ;(s:queue start)
+    (with dist-map = (s:dict 'eql start 0))
+    (for distance from 1)
+    (until (null q)) ;(s:queue-empty-p q)
+    (setf q (set-difference
+             (reduce #'union q
+                     :key (lambda (k)
+                            (gethash k connection-map)))
+             (a:hash-table-keys dist-map)))
+    (mapc (lambda (k)
+            (setf (gethash k dist-map) distance))
+          q)
+    (finally (return dist-map))))
