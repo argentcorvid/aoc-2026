@@ -48,17 +48,17 @@ D is between E and B")
     (when clear
       (setf posn-cache (s:dict)))
     (let ((entry (gethash label table)))
-      (a:when-let ((cached (gethash entry posn-cache)))
-        (return-from get-posn cached))
-      (setf (gethash entry posn-cache)
-            (if (numberp entry)
-                entry
-                (destructuring-bind (kind a b)
-                    entry
-                  (case kind
-                    (:b (+ (get-posn table a)
-                           (/ (- (get-posn table b)
-                                 (get-posn table a))
-                              2)))
-                    (:f (+ a
-                           (get-posn table b))))))))))
+      (a:if-let ((cached (gethash entry posn-cache)))
+        (return-from get-posn cached)
+        (setf (gethash entry posn-cache)
+              (etypecase entry
+                  (number entry)
+                  (cons (destructuring-bind (kind a b)
+                       entry
+                     (case kind
+                       (:b (+ (get-posn table a)
+                              (/ (- (get-posn table b)
+                                    (get-posn table a))
+                                 2)))
+                       (:f (+ a
+                              (get-posn table b))))))))))))
