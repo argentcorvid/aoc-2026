@@ -67,7 +67,13 @@
                      :key (lambda (k)
                             (gethash k connection-map)))
              (a:hash-table-keys dist-map)))
-    (mapc (lambda (k)
-            (setf (gethash k dist-map) distance))
-          q)
+
+    (iter (for k in q)
+      (setf (gethash k dist-map) distance))
+
+    ;; (s:maphash-into dist-map (lambda (k) (values k distance)) q)
+
+    ;; (mapc (lambda (k)
+    ;;         (setf (gethash k dist-map) distance))
+    ;;       q)
     (finally (return dist-map))))
