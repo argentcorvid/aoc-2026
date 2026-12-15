@@ -41,6 +41,82 @@ D is between E and B")
      (princ ",")
      (princ (imagpart p)))))
 
+(defun parse-complex (string-in)
+  (let ((comma-pos (position #\, string-in)))
+    (complex (parse-integer string-in :start 0 :end comma-pos)
+             (parse-integer string-in :start (1+ comma-pos)))))
+
+
+;;; https://old.reddit.com/r/adventofcode/comments/1yeuk5m/2026_day_7_solutions/19ts5hb0z7erk/
+(defun d7-p2-parse (input-lines)
+  (let ((conns (s:dict)))
+    (iterate
+      (for line in input-lines)
+      (for (pt nil . def) = (str:split #\space line))
+      (setf pt (a:make-keyword pt))
+      (match def
+        ((list "at" pos)
+         (s:addhash pt
+                    (parse-complex pos)
+                    conns))
+        ((list "between" pt-a _ pt-b)
+         (let ((pt-a (a:make-keyword pt-a))
+               (pt-b (a:make-keyword pt-b)))
+           (s:addhash pt
+                      (list :b pt-a pt-b)
+                      conns)
+           (s:addhash pt
+                      (list :b pt-b pt-a)
+                      conns)
+           (s:addhash pt-a
+                      (list :e pt pt-b)
+                      conns)
+           (s:addhash pt-b
+                      (list :e pt pt-a)
+                      conns)))
+      
+        ((list dist "from" pt-b)
+         (let ((dist (parse-complex dist))
+               (pt-b (a:make-keyword pt-b)))
+           (s:addhash pt
+                      (list :f
+                            dist
+                            pt-b)
+                      conns)
+           (s:addhash pt-b
+                      (list :f (- dist) pt)
+                      conns)))))
+    
+    conns))
+
+(let ((posn-cache (s:dict)))
+  (defun get-posn-pt2 (table label &optional clear)
+    (when clear
+      (setf (posn-cache (s:dict))))
+    (let ((entries (gethash label table)))
+      (a:if-let ((cached (gethash label posn-cache)))
+        cached
+        (setf (gethash label posn-cache)
+              (iter
+                (for connection in entries)
+                (finding (match connection
+                           ((type number) connection)
+                           ((list :b a b)
+                            (/ (+ (get-posn-pt2 table b)
+                                  (get-posn-pt2 table a))
+                               2))
+                           ((list :f dist pt-b)
+                            (+ dist
+                               (get-posn-pt2 table pt-b)))
+                           ((list :e mid pt-bb)
+                            (let* ((mid (get-posn-pt2 mid))
+                                   (dist (- (get-posn-pt2 pt-b)
+                                           mid)))
+                              (+ mid dist)))
+                           )
+                         such-that #'numberp)
+                ))))))
+
 (let ((posn-cache (s:dict)))
   (defun get-posn (table label &optional clear)
     (declare (hash-table table)
@@ -52,13 +128,13 @@ D is between E and B")
         (return-from get-posn cached)
         (setf (gethash entry posn-cache)
               (etypecase entry
-                  (number entry)
-                  (cons (destructuring-bind (kind a b)
-                       entry
-                     (case kind
-                       (:b (+ (get-posn table a)
-                              (/ (- (get-posn table b)
-                                    (get-posn table a))
-                                 2)))
-                       (:f (+ a
-                              (get-posn table b))))))))))))
+                (number entry)
+                (cons (destructuring-bind (kind a b)
+                          entry
+                        (case kind
+                          (:b (+ (get-posn table a)
+                                 (/ (- (get-posn table b)
+                                       (get-posn table a))
+                                    2)))
+                          (:f (+ a
+                                 (get-posn table b))))))))))))
