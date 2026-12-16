@@ -49,45 +49,47 @@ D is between E and B")
 
 ;;; https://old.reddit.com/r/adventofcode/comments/1yeuk5m/2026_day_7_solutions/19ts5hb0z7erk/
 (defun d7-p2-parse (input-lines)
-  (let ((conns (s:dict)))
-    (iterate
-      (for line in input-lines)
-      (for (pt nil . def) = (str:split #\space line))
-      (setf pt (a:make-keyword pt))
-      (match def
-        ((list "at" pos)
+  (iterate
+    (with known-points = (s:dict))
+    (with midpoints = (s:dict))
+    (with outsides = (s:dict))
+    (with relatives = (s:dict))
+    (for line in input-lines)
+    (for (pt nil . def) = (str:split #\space line))
+    (setf pt (a:make-keyword pt))
+    (match def
+      ((list "at" pos)
+       (setf (gethash pt known-points)
+             (parse-complex pos)))
+      ((list "between" pt-a _ pt-b)
+       (let ((pt-a (a:make-keyword pt-a))
+             (pt-b (a:make-keyword pt-b)))
          (s:addhash pt
-                    (parse-complex pos)
-                    conns))
-        ((list "between" pt-a _ pt-b)
-         (let ((pt-a (a:make-keyword pt-a))
-               (pt-b (a:make-keyword pt-b)))
-           (s:addhash pt
-                      (list :b pt-a pt-b)
-                      conns)
-           (s:addhash pt
-                      (list :b pt-b pt-a)
-                      conns)
-           (s:addhash pt-a
-                      (list :e pt pt-b)
-                      conns)
-           (s:addhash pt-b
-                      (list :e pt pt-a)
-                      conns)))
+                    (list pt-a pt-b)
+                    midpoints)
+         (s:addhash pt
+                    (list pt-b pt-a)
+                    midpoints)
+         (s:addhash pt-a
+                    (list pt pt-b)
+                    outsides)
+         (s:addhash pt-b
+                    (list pt pt-a)
+                    outsides)))
       
-        ((list dist "from" pt-b)
-         (let ((dist (parse-complex dist))
-               (pt-b (a:make-keyword pt-b)))
-           (s:addhash pt
-                      (list :f
-                            dist
-                            pt-b)
-                      conns)
-           (s:addhash pt-b
-                      (list :f (- dist) pt)
-                      conns)))))
-    
-    conns))
+      ((list dist "from" pt-b)
+       (let ((dist (parse-complex dist))
+             (pt-b (a:make-keyword pt-b)))
+         (s:addhash pt
+                    (list dist pt-b)
+                    relatives)
+         (s:addhash pt-b
+                    (list (- dist) pt)
+                    relatives))))
+    (finally (return (d7-reconstruct known-points
+                                     midpoints
+                                     outsides
+                                     relatives)))))
 
 (let ((posn-cache (s:dict)))
   (defun get-posn-pt2 (table label &optional clear)
